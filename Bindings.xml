@@ -1,0 +1,7 @@
+<Bindings>
+    <Binding name="CLICK ShadowGridPain:LeftButton" header="SHADOWGRID" category="ADDONS" />
+    <Binding name="CLICK ShadowGridPlague:LeftButton" category="ADDONS" />
+    <Binding name="CLICK ShadowGridEmbrace:LeftButton" category="ADDONS" />
+    <Binding name="CLICK ShadowGridFocus:LeftButton" category="ADDONS" />
+    <Binding name="CLICK ShadowGridSelect:LeftButton" category="ADDONS" />
+</Bindings>

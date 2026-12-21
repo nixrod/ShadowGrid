@@ -1,0 +1,10 @@
+## Interface: 16001
+## Title: ShadowGrid
+## Notes: Stable priest multidot rows with aura timers and spell cooldowns.
+## Version: 1.3.0
+## SavedVariablesPerCharacter: ShadowGridDB
+## IconTexture: 136207
+Tracker.lua
+Auras.lua
+Cooldowns.lua
+Grid.lua
