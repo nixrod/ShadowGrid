@@ -1,4 +1,4 @@
-ShadowGrid 1.3.0   |   World of Warcraft Forever 1.60.1   |   Priest
+ShadowGrid 1.4.0   |   World of Warcraft Forever 1.60.1   |   Priest
 
 UPDATE
 Close WoW and replace the ShadowGrid folder under
@@ -36,6 +36,20 @@ appears when selected again in tab mode. Combat end, changing worlds
 and UI reload reset the list. Outside combat, the header and any
 selected enemy remain visible. Hidden plates, range and restricted
 threat data can affect which enemies appear.
+
+BREAKABLE CROWD CONTROL
+An amber outline and a NO DOT banner warn that damage can break crowd
+control on this enemy. The icon identifies the effect and the countdown
+shows its remaining time. If effects overlap, the one expiring last wins.
+The banner covers the three spell cells until the last matching effect
+expires or breaks early. It never blocks casting or changes row order.
+
+ShadowGrid checks effects from any caster on the enemies already shown.
+It tracks Polymorph, Sap, Blind, Gouge, Freezing Trap, Scatter Shot,
+Wyvern Sting, Hibernate, Shackle Undead, Seduction and Repentance.
+It does not warn for stuns, roots or fears. A sapped enemy outside the
+fight may first appear when you select it. Use /shgrid test to preview
+Polymorph and Sap, or /shgrid debug to check warning setup.
 
 HEADER COOLDOWNS
 The icons are Shadow Word: Pain, Devouring Plague and Vampiric Embrace.

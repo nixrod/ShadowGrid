@@ -1,7 +1,7 @@
 local _, SG = ...
 local db, panel, listTitle, header
 local rows, keys, icons = {}, {}, {}
-local timerError
+local timerError,ccError
 local fighting, preview = false,false
 local width, pitch, cell = 336, 30, 43
 local spellStart = width - cell*3 - 4
@@ -109,7 +109,16 @@ local function makeRow(parent,y)
 
     end
     local ok,err = pcall(SG.makeTimers,row,spellStart,cell,pitch-4)
-    if not ok then failure(row,err) end
+    if not ok then
+        failure(row,err)
+    else
+        -- A problem with the warning must not disable the priest timers.
+        local added,reason = pcall(SG.addCC,row,spellStart,cell,pitch-4)
+        if not added and not ccError then
+            ccError = tostring(reason)
+            chat("CC warning setup failed. Use /shgrid debug for details.")
+        end
+    end
     return row
 end
 
@@ -119,6 +128,7 @@ local function paint(row,data,refresh)
         local ok,err = pcall(SG.bindTimers,row,data and data.unit or "none",refresh)
         if not ok then failure(row,err) end
     end
+    SG.previewCC(row,data and data.cc,spellStart,cell,pitch-4)
     if not data then row.frame:Hide(); return end
     row.frame:Show()
     local selected = data.current
@@ -149,9 +159,9 @@ local function paint(row,data,refresh)
 end
 
 local samples = {
-    {sample="Blighted Zombie",hp=63,current=true,effects={12,2,nil}},
-    {sample="Rotting Cadaver",hp=54,effects={nil,nil,18}},
-    {sample="Rotting Cadaver",hp=44,effects={3,16,9}},
+    {sample="Scarlet Mage",hp=100,current=true,effects={},cc={id=118,seconds=24}},
+    {sample="Scarlet Guard",hp=54,effects={12,2,nil}},
+    {sample="Scarlet Guard",hp=100,effects={},cc={id=6770,seconds=8}},
 }
 local function update(refresh)
     local data,total
@@ -316,7 +326,8 @@ SlashCmdList.SHADOWGRID = function(msg)
         chat("Commands include /shgrid test, debug, reset and rows 1-40. Row changes apply after /reload.")
         return
     elseif cmd == "debug" then
-        chat("v1.3.0   Native timers   "..(timerError or "configured").."   Rows   "..#rows)
+        chat("v1.4.0   Native timers   "..(timerError or "configured").."   Rows   "..#rows)
+        chat("CC warnings   "..(ccError or timerError or "configured"))
         chat("Order "..db.order.."   Header cooldowns   "..(SG.cooldownError or "configured"))
         chat("Scale "..db.scale.."   "..(SG.colorFallback and "Single-color fallback" or "Orange below 4 seconds"))
         for i,row in ipairs(rows) do
