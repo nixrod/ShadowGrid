@@ -11,7 +11,7 @@ The [CurseForge project](https://www.curseforge.com/wow/addons/shadowgrid) is li
 
 ## Publish a release
 
-Publish a stable GitHub release for the matching tag. When enabled, the workflow submits the ZIP and changelog to CurseForge for moderation. Pushing a tag alone or publishing a prerelease skips the upload. Check the CurseForge Files tab before retrying a failed upload to avoid duplicates.
+Publish a stable GitHub release for the matching tag. By default, the workflow submits the ZIP and changelog to CurseForge for moderation. Pushing a tag alone or publishing a prerelease skips the upload. Check the CurseForge Files tab before retrying a failed upload to avoid duplicates.
 
 For a manual submission, upload only `dist/ShadowGrid-<version>.zip` and paste the contents of `dist/Changelog.md` into the file notes.
 
@@ -19,4 +19,4 @@ For a manual submission, upload only `dist/ShadowGrid-<version>.zip` and paste t
 
 - Store the [author token](https://authors.curseforge.com/#/settings/api-tokens) as the GitHub Actions repository secret `CF_API_TOKEN`.
 - The workflow uses project ID `1921036` and looks up the exact patch from `ShadowGrid.toc` in the [CurseForge versions API](https://support.curseforge.com/support/solutions/articles/9000197321-curseforge-upload-api). It requires exactly one match for the Forever flavor (`88568`). If the check fails, verify the client version and token before publishing.
-- Set the GitHub Actions repository variable `CF_UPLOAD_ENABLED` to `true` to enable uploads. Remove it or set it to `false` to disable them.
+- To pause automatic uploads, set the GitHub Actions repository variable `CF_UPLOAD_ENABLED` to `false`. Remove the variable or set it to `true` to resume. The workflow only publishes from `nixrod/ShadowGrid`.

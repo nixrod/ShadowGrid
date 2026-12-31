@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       CF_PROJECT_ID: '1921036'
-      PUBLISH: ${{ github.repository == 'nixrod/ShadowGrid' && github.event_name == 'release' && !github.event.release.prerelease && vars.CF_UPLOAD_ENABLED == 'true' }}
+      PUBLISH: ${{ github.repository == 'nixrod/ShadowGrid' && github.event_name == 'release' && !github.event.release.prerelease && (vars.CF_UPLOAD_ENABLED == '' || vars.CF_UPLOAD_ENABLED == 'true') }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -37,6 +37,7 @@ jobs:
         id: forever
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_UPLOAD_ENABLED: ${{ vars.CF_UPLOAD_ENABLED || 'true' }}
         run: |
           set -euo pipefail
           : "${CF_API_TOKEN:?Set the CF_API_TOKEN repository secret}"
@@ -52,6 +53,11 @@ jobs:
           [[ "$id" =~ ^[1-9][0-9]*$ ]]
           echo "ShadowGrid project $CF_PROJECT_ID, Forever $patch, version ID $id"
           echo "version_id=$id" >> "$GITHUB_OUTPUT"
+          if [[ "$CF_UPLOAD_ENABLED" == true ]]; then
+            echo "Automatic stable uploads enabled"
+          else
+            echo "Automatic stable uploads disabled by repository variable"
+          fi
       - name: Upload a stable release to CurseForge
         if: env.PUBLISH == 'true'
         env:
