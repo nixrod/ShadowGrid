@@ -90,4 +90,4 @@ When effects overlap, the warning shows the one that expires last. Stuns, roots 
 - **Some enemies are missing.** A count like `16 +2` means two more enemies are tracked beyond the row limit. Increase the limit with `/shgrid rows 20`, then type `/reload`. Enemies that move out of nameplate range may disappear.
 - **A timer shows `!` or a warning is missing.** Run `/shgrid debug`. If the problem persists, [open an issue](https://github.com/nixrod/ShadowGrid/issues) with the debug output, spell name and what happened.
 
-[Changelog](CHANGELOG.md) · [MIT license](LICENSE) · [Building and releasing ShadowGrid](tools/RELEASING.md)
+[Changelog](CHANGELOG.md) · [MIT license](LICENSE) · [Development workflow](DEVELOPMENT.md) · [Release instructions](tools/RELEASING.md)
