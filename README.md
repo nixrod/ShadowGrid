@@ -27,6 +27,12 @@
 
 **Check your installation.** Type `/shgrid test` in chat outside combat. You should see sample enemies, timers and a **NO DOT** warning. Type the command again to return to live tracking.
 
+### Try a preview
+
+In the CurseForge app, select your **WoW Forever** installation. Under **My Addons**, open ShadowGrid’s menu and choose **Release Type → Alpha** for work in progress or **Beta** for release candidates. Use **Update** once a build is available. This setting applies to ShadowGrid alone.
+
+A preview replaces the installed copy and uses the same character settings. To go back, select **Release** and install the latest stable file from **Versions** if needed.
+
 ## Configuration
 
 Change settings **outside combat**. Drag the title bar with the left mouse button to move the grid. ShadowGrid remembers your settings for each character.

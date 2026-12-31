@@ -2,6 +2,15 @@ name: Package ShadowGrid
 on:
   workflow_dispatch:
     inputs:
+      preview:
+        description: Test channel (none builds the normal ZIP)
+        type: choice
+        options: [none, alpha, beta]
+        default: none
+      publish_preview:
+        description: Submit the selected Alpha or Beta to CurseForge for public testing
+        type: boolean
+        default: false
       check_curseforge:
         description: Check the CurseForge token and Forever patch without uploading
         type: boolean
@@ -17,15 +26,49 @@ jobs:
     runs-on: ubuntu-latest
     env:
       CF_PROJECT_ID: '1921036'
-      PUBLISH: ${{ github.repository == 'nixrod/ShadowGrid' && github.event_name == 'release' && !github.event.release.prerelease && (vars.CF_UPLOAD_ENABLED == '' || vars.CF_UPLOAD_ENABLED == 'true') }}
+      PUBLISH: >-
+        ${{ github.repository == 'nixrod/ShadowGrid' &&
+            (vars.CF_UPLOAD_ENABLED == '' || vars.CF_UPLOAD_ENABLED == 'true') &&
+            ((github.event_name == 'release' && !github.event.release.prerelease) ||
+             (github.event_name == 'workflow_dispatch' && inputs.publish_preview && !inputs.check_curseforge &&
+              (inputs.preview == 'alpha' || inputs.preview == 'beta'))) }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - name: Check preview and stable packaging
+        run: python3 -B tools/test_package.py
       - name: Build and verify the addon
+        id: build
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
-        run: python3 tools/package.py --tag "$RELEASE_TAG"
+          PREVIEW: ${{ inputs.preview || 'none' }}
+          SUBMIT_PREVIEW: ${{ inputs.publish_preview }}
+        run: |
+          set -euo pipefail
+          if [[ "$SUBMIT_PREVIEW" == true && "$PUBLISH" != true ]]; then
+            echo "Choose Alpha or Beta, turn off the read-only check, and ensure uploads are enabled."
+            exit 1
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$PUBLISH" == true && "$PREVIEW" == none ]]; then
+            echo "Manual runs cannot publish stable releases."
+            exit 1
+          fi
+          case "$PREVIEW" in
+            none)
+              channel=release
+              archive=$(python3 tools/package.py --output dist --tag "$RELEASE_TAG")
+              ;;
+            alpha|beta)
+              [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]
+              channel=$PREVIEW
+              archive=$(python3 tools/package.py --output dist --preview "$channel.$GITHUB_RUN_NUMBER")
+              ;;
+            *) exit 1 ;;
+          esac
+          echo "channel=$channel" >> "$GITHUB_OUTPUT"
+          echo "archive=$archive" >> "$GITHUB_OUTPUT"
+          echo "Built **${archive##*/}** from commit \`$GITHUB_SHA\`." >> "$GITHUB_STEP_SUMMARY"
       - name: Save the install ZIP and release notes
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -54,24 +97,33 @@ jobs:
           echo "ShadowGrid project $CF_PROJECT_ID, Forever $patch, version ID $id"
           echo "version_id=$id" >> "$GITHUB_OUTPUT"
           if [[ "$CF_UPLOAD_ENABLED" == true ]]; then
-            echo "Automatic stable uploads enabled"
+            echo "CurseForge uploads enabled"
           else
-            echo "Automatic stable uploads disabled by repository variable"
+            echo "CurseForge uploads disabled by repository variable"
           fi
-      - name: Upload a stable release to CurseForge
-        if: env.PUBLISH == 'true'
+      - name: Prepare CurseForge metadata
+        if: steps.forever.outcome == 'success'
         env:
           CF_GAME_VERSION_ID: ${{ steps.forever.outputs.version_id }}
-          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          CHANNEL: ${{ steps.build.outputs.channel }}
+          ARCHIVE: ${{ steps.build.outputs.archive }}
         run: |
           set -euo pipefail
-          jq -n --arg name "ShadowGrid $RELEASE_TAG" --argjson version "$CF_GAME_VERSION_ID" \
-            --rawfile notes dist/Changelog.md \
-            '{displayName:$name, gameVersions:[$version], releaseType:"release",
+          version=${ARCHIVE#dist/ShadowGrid-}
+          jq -n --arg name "ShadowGrid v${version%.zip}" --argjson version "$CF_GAME_VERSION_ID" \
+            --arg channel "$CHANNEL" --rawfile notes dist/Changelog.md \
+            '{displayName:$name, gameVersions:[$version], releaseType:$channel,
               changelog:$notes, changelogType:"markdown"}' > metadata.json
+          jq '{displayName, gameVersions, releaseType}' metadata.json
+      - name: Submit to CurseForge
+        if: env.PUBLISH == 'true'
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          ARCHIVE: ${{ steps.build.outputs.archive }}
+        run: |
+          set -euo pipefail
           curl --fail-with-body --silent --show-error \
             -H "X-Api-Token: $CF_API_TOKEN" \
             -F 'metadata=<metadata.json;type=application/json' \
-            -F "file=@dist/ShadowGrid-${RELEASE_TAG#v}.zip;type=application/zip" \
+            -F "file=@${ARCHIVE};type=application/zip" \
             "https://wow.curseforge.com/api/projects/$CF_PROJECT_ID/upload-file" | jq -e '.id'
