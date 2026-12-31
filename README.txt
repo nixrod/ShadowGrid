@@ -1,4 +1,4 @@
-ShadowGrid 1.4.0   |   World of Warcraft Forever 1.60.1   |   Priest
+ShadowGrid 1.4.0   |   World of Warcraft Forever 1.60.2   |   Priest
 
 UPDATE
 Close WoW and replace the ShadowGrid folder under

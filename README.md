@@ -10,11 +10,15 @@
 - **Track your cooldowns.** The header shows when Devouring Plague and Vampiric Embrace come off cooldown, even while their effects are active.
 - **Customize the grid per character.** Move it, resize it, choose which enemies appear and display up to 40 rows.
 
-**For Shadow Priests on World of Warcraft Forever 1.60.1.** No other addons are required.
+**For Shadow Priests on World of Warcraft Forever 1.60.2.** No other addons are required.
 
-[Download ShadowGrid](https://github.com/nixrod/ShadowGrid/releases/latest) · [Installation](#installation) · [Configuration](#configuration) · [Using ShadowGrid](#using-shadowgrid) · [Troubleshooting](#troubleshooting)
+[Get ShadowGrid on CurseForge](https://www.curseforge.com/wow/addons/shadowgrid) · [GitHub releases](https://github.com/nixrod/ShadowGrid/releases/latest) · [Installation](#installation) · [Configuration](#configuration) · [Using ShadowGrid](#using-shadowgrid) · [Troubleshooting](#troubleshooting)
 
 ## Installation
+
+**CurseForge app.** Select your WoW Forever installation, search for [ShadowGrid by nixrod](https://www.curseforge.com/wow/addons/shadowgrid) and click **Install**. Then follow step 4 below.
+
+**Manual installation**
 
 1. Open the [latest release](https://github.com/nixrod/ShadowGrid/releases/latest). Click the **ShadowGrid ZIP** link at the top of the release notes. The **Source code** archives contain the developer files.
 2. Close WoW. Extract the ZIP and copy the **ShadowGrid** folder into `World of Warcraft/_forever_/Interface/AddOns/`. If you’re updating, replace the old ShadowGrid folder. Your character settings are saved separately.

@@ -1,25 +1,22 @@
 # Releasing ShadowGrid
 
-## First CurseForge upload
+The [CurseForge project](https://www.curseforge.com/wow/addons/shadowgrid) is live. Version 1.4.0 has already been published. Use a new addon version for the next release.
 
-Run `python3 tools/package.py` from the repository root. Upload only the ZIP from `dist/`. Paste the contents of `dist/Changelog.md` into the file notes. Select the tested Forever version and the Release channel. Review the project before submitting it for moderation.
+## Build and test
 
-## Future releases
+1. Set the addon version in `ShadowGrid.toc`, `README.txt` and the debug message in `Grid.lua`. Add a matching entry at the top of `CHANGELOG.md`.
+2. If the supported WoW patch changes, test the addon in that client and update the interface number and both READMEs. For Forever 1.60.2 the interface number is `16002`.
+3. Run `python3 tools/package.py --tag v1.4.1`, substituting the upcoming tag. Test the ZIP from `dist/` in-game, including `/shgrid test` and `/shgrid debug`.
+4. In [Package ShadowGrid](https://github.com/nixrod/ShadowGrid/actions/workflows/curseforge.yml), choose **Run workflow** on the desired branch. Select **Check the CurseForge token and Forever patch** to test authentication and version lookup. Manual runs never upload to CurseForge.
 
-1. Update the version in ShadowGrid.toc, README.txt and the debug message in Grid.lua. Add the newest entry at the top of CHANGELOG.md.
-2. Run `python3 tools/package.py --tag v1.4.0` with the upcoming tag in place of v1.4.0. Test the ZIP in the game and confirm `/shgrid debug` reports the correct version.
-3. After the workflow is on the default branch, use **Actions → Package ShadowGrid → Run workflow** to check packaging. A manual run only builds the files. If GitHub wraps the artifact in a second ZIP, extract it first.
-4. Publish the matching stable GitHub release. The workflow builds the tagged code and checks the version. An optional upload runs only on a published stable release with the switch enabled. A tag push alone does not publish to CurseForge.
+## Publish a release
 
-## Optional automatic upload
+Publish a stable GitHub release for the matching tag. When enabled, the workflow submits the ZIP and changelog to CurseForge for moderation. Pushing a tag alone or publishing a prerelease skips the upload. Check the CurseForge Files tab before retrying a failed upload to avoid duplicates.
 
-Leave automatic uploads off until the first manual release is approved. Under GitHub **Settings → Secrets and variables → Actions**, configure these values.
+For a manual submission, upload only `dist/ShadowGrid-<version>.zip` and paste the contents of `dist/Changelog.md` into the file notes.
 
-| Type | Name | Value |
-| --- | --- | --- |
-| Secret | CF_API_TOKEN | A private [CurseForge author token](https://authors.curseforge.com/#/settings/api-tokens). Never put this in the repository or a chat. |
-| Variable | CF_PROJECT_ID | Numeric ID shown on your CurseForge project. |
-| Variable | CF_GAME_VERSION_ID | The ID of the exact Forever patch in the [Game Versions API](https://support.curseforge.com/support/solutions/articles/9000197321-curseforge-upload-api). This differs from the interface number 16001 and from the game version type. Recheck it when the supported patch changes. |
-| Variable | CF_UPLOAD_ENABLED | Set to `true` only when future stable GitHub releases should submit a file for moderation. Remove it to disable uploads. |
+## CurseForge configuration
 
-Before retrying a failed upload, check the CurseForge Files tab for an existing submission to avoid duplicates.
+- Store the [author token](https://authors.curseforge.com/#/settings/api-tokens) as the GitHub Actions repository secret `CF_API_TOKEN`.
+- The workflow uses project ID `1921036` and looks up the exact patch from `ShadowGrid.toc` in the [CurseForge versions API](https://support.curseforge.com/support/solutions/articles/9000197321-curseforge-upload-api). It requires exactly one match for the Forever flavor (`88568`). If the check fails, verify the client version and token before publishing.
+- Set the GitHub Actions repository variable `CF_UPLOAD_ENABLED` to `true` to enable uploads. Remove it or set it to `false` to disable them.

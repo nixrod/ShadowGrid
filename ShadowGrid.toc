@@ -1,4 +1,4 @@
-## Interface: 16001
+## Interface: 16002
 ## Title: ShadowGrid
 ## Notes: Stable priest multidot rows with aura timers, CC warnings and spell cooldowns.
 ## Version: 1.4.0

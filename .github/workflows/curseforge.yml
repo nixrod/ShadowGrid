@@ -1,6 +1,11 @@
 name: Package ShadowGrid
 on:
   workflow_dispatch:
+    inputs:
+      check_curseforge:
+        description: Check the CurseForge token and Forever patch without uploading
+        type: boolean
+        default: false
   release:
     types: [published]
 
@@ -10,6 +15,9 @@ permissions:
 jobs:
   package:
     runs-on: ubuntu-latest
+    env:
+      CF_PROJECT_ID: '1921036'
+      PUBLISH: ${{ github.repository == 'nixrod/ShadowGrid' && github.event_name == 'release' && !github.event.release.prerelease && vars.CF_UPLOAD_ENABLED == 'true' }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -24,19 +32,34 @@ jobs:
           name: ShadowGrid-package
           path: dist/
           if-no-files-found: error
-      - name: Upload a stable release to CurseForge
-        if: github.event_name == 'release' && !github.event.release.prerelease && vars.CF_UPLOAD_ENABLED == 'true'
+      - name: Verify the CurseForge token and WoW Forever patch
+        if: env.PUBLISH == 'true' || inputs.check_curseforge
+        id: forever
         env:
-          CF_PROJECT_ID: ${{ vars.CF_PROJECT_ID }}
-          CF_GAME_VERSION_ID: ${{ vars.CF_GAME_VERSION_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          : "${CF_API_TOKEN:?Set the CF_API_TOKEN repository secret}"
+          interface=$(awk '/^## Interface: / {print $3}' ShadowGrid.toc)
+          [[ "$interface" =~ ^1[0-9]{4}$ ]] || { echo "Invalid WoW interface number"; exit 1; }
+          patch="1.$((interface / 100 % 100)).$((interface % 100))"
+          # 88568 identifies the Forever flavor. Each patch has a separate upload ID.
+          id=$(curl --fail --silent --show-error --max-time 30 --retry 2 \
+            -H "X-Api-Token: $CF_API_TOKEN" https://wow.curseforge.com/api/game/wow/versions |
+            jq -er --arg patch "$patch" '
+              [.[] | select(.gameVersionTypeID == 88568 and .name == $patch)] |
+              if length == 1 then .[0].id else error("Expected one Forever entry for " + $patch) end')
+          [[ "$id" =~ ^[1-9][0-9]*$ ]]
+          echo "ShadowGrid project $CF_PROJECT_ID, Forever $patch, version ID $id"
+          echo "version_id=$id" >> "$GITHUB_OUTPUT"
+      - name: Upload a stable release to CurseForge
+        if: env.PUBLISH == 'true'
+        env:
+          CF_GAME_VERSION_ID: ${{ steps.forever.outputs.version_id }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
           set -euo pipefail
-          [[ "$CF_PROJECT_ID" =~ ^[1-9][0-9]*$ && "$CF_GAME_VERSION_ID" =~ ^[1-9][0-9]*$ && -n "$CF_API_TOKEN" ]] || {
-            echo "Configure the project ID, exact game version ID and API token first."
-            exit 1
-          }
           jq -n --arg name "ShadowGrid $RELEASE_TAG" --argjson version "$CF_GAME_VERSION_ID" \
             --rawfile notes dist/Changelog.md \
             '{displayName:$name, gameVersions:[$version], releaseType:"release",
