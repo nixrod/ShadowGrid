@@ -1,4 +1,4 @@
-ShadowGrid 1.4.0   |   World of Warcraft Forever 1.60.2   |   Priest
+ShadowGrid 1.4.1   |   World of Warcraft Forever 1.60.2   |   Priest
 
 UPDATE
 Close WoW and replace the ShadowGrid folder under
@@ -6,6 +6,11 @@ World of Warcraft\_forever_\Interface\AddOns\
 Check that AddOns\ShadowGrid\ShadowGrid.toc exists with one ShadowGrid
 folder. Keep the saved settings. Enable enemy nameplates (usually V).
 Drag the title to reposition the grid while out of combat.
+
+RAID MARKERS
+All eight raid icons can appear beside enemy names. Changing or clearing
+a mark updates the row. The gold > still shows your current target.
+Use /shgrid test to preview the skull and cross.
 
 ORDER
 Use Tab and your regular spell keys. The gold name, bar and > follow

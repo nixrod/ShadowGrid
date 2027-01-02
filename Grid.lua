@@ -98,6 +98,10 @@ local function makeRow(parent,y)
     bar:SetStatusBarColor(.24,.18,.39)
     rect(bar,0,0,spellStart-23,pitch-4,.10,.09,.16)
     row.bar = bar
+    row.mark = bar:CreateTexture(nil,"OVERLAY")
+    row.mark:SetPoint("LEFT",bar,"LEFT",3,0)
+    row.mark:SetSize(18,18)
+    row.mark:Hide()
     row.name = label(bar,6,0,spellStart-74,pitch-4,"","text","LEFT","GameFontHighlight")
     row.health = label(bar,spellStart-68,0,40,pitch-4,"","text","RIGHT")
     for i=1,3 do
@@ -122,6 +126,33 @@ local function makeRow(parent,y)
     return row
 end
 
+local function raidMark(unit)
+    local ok,index = pcall(GetRaidTargetIndex,unit)
+    if not ok or (issecretvalue and issecretvalue(index)) then return end
+    if type(index) == "number" and index >= 1 and index <= 8 then return index end
+end
+
+local function paintMark(row,data)
+    local index = data.mark
+    if data.unit then
+        index = raidMark(data.unit)
+        if not index and data.current and data.unit ~= "target" then
+            index = raidMark("target")
+        end
+    end
+    if row.markIndex == index then return end
+    row.markIndex = index
+    if index then
+        row.mark:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcon_"..index)
+        row.mark:Show()
+    else
+        row.mark:Hide()
+    end
+    local offset = index and 18 or 0
+    row.name:SetPoint("TOPLEFT",6+offset,0)
+    row.name:SetWidth(spellStart-74-offset)
+end
+
 local function paint(row,data,refresh)
     if data and (data.dead or not (data.unit or data.sample)) then data = nil end
     if not row.failed then
@@ -135,6 +166,7 @@ local function paint(row,data,refresh)
     local tone = selected and "target" or data.hover and "hover" or "muted"
     row.stripe:SetColorTexture(unpack(colors[tone]))
     row.badge:SetText(selected and ">" or "")
+    paintMark(row,data)
     row.name:SetText(data.sample or UnitName(data.unit))
     row.name:SetTextColor(unpack(selected and colors.target or colors.text))
     local hp = data.hp or UnitHealthPercent(data.unit,false,CurveConstants.ScaleTo100)
@@ -159,8 +191,8 @@ local function paint(row,data,refresh)
 end
 
 local samples = {
-    {sample="Scarlet Mage",hp=100,current=true,effects={},cc={id=118,seconds=24}},
-    {sample="Scarlet Guard",hp=54,effects={12,2,nil}},
+    {sample="Scarlet Mage",hp=100,current=true,mark=8,effects={},cc={id=118,seconds=24}},
+    {sample="Scarlet Guard",hp=54,mark=7,effects={12,2,nil}},
     {sample="Scarlet Guard",hp=100,effects={},cc={id=6770,seconds=8}},
 }
 local function update(refresh)
@@ -326,7 +358,7 @@ SlashCmdList.SHADOWGRID = function(msg)
         chat("Commands include /shgrid test, debug, reset and rows 1-40. Row changes apply after /reload.")
         return
     elseif cmd == "debug" then
-        chat("v1.4.0   Native timers   "..(timerError or "configured").."   Rows   "..#rows)
+        chat("v1.4.1   Native timers   "..(timerError or "configured").."   Rows   "..#rows)
         chat("CC warnings   "..(ccError or timerError or "configured"))
         chat("Order "..db.order.."   Header cooldowns   "..(SG.cooldownError or "configured"))
         chat("Scale "..db.scale.."   "..(SG.colorFallback and "Single-color fallback" or "Orange below 4 seconds"))

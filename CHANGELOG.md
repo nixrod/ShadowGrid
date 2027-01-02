@@ -1,5 +1,9 @@
 # ShadowGrid changelog
 
+## 1.4.1
+
+- Enemy rows now show raid icons beside the name. The gold target arrow stays visible. Use `/shgrid test` to preview skull and cross.
+
 ## 1.4.0
 
 - An amber outline and a NO DOT banner warn when damage can break crowd control on a tracked enemy. The row stays in place with its name, health and target marker visible.

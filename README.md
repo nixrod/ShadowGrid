@@ -6,6 +6,7 @@
 
 - **Track your spells on multiple enemies.** See the time left on your Shadow Word: Pain, Devouring Plague and Vampiric Embrace alongside each enemy’s health.
 - **Spot targets to skip.** An amber **NO DOT** warning shows which crowd control effect damage could break and how long it has left.
+- **Follow raid markers.** All eight raid icons appear beside enemy names when assigned. Changing or clearing a mark updates the row. The gold `>` still shows your current target.
 - **Keep your place as you switch targets.** A gold marker follows your target. When an enemy dies, the remaining rows keep their relative order.
 - **Track your cooldowns.** The header shows when Devouring Plague and Vampiric Embrace come off cooldown, even while their effects are active.
 - **Customize the grid per character.** Move it, resize it, choose which enemies appear and display up to 40 rows.
