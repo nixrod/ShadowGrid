@@ -1,5 +1,7 @@
 name: Package ShadowGrid
 on:
+  push:
+    branches: [beta]
   workflow_dispatch:
     inputs:
       preview:
@@ -23,13 +25,15 @@ permissions:
 
 jobs:
   package:
+    if: github.event_name != 'push' || !github.event.deleted
     runs-on: ubuntu-latest
     env:
       CF_PROJECT_ID: '1921036'
       PUBLISH: >-
         ${{ github.repository == 'nixrod/ShadowGrid' &&
             (vars.CF_UPLOAD_ENABLED == '' || vars.CF_UPLOAD_ENABLED == 'true') &&
-            ((github.event_name == 'release' && !github.event.release.prerelease) ||
+            ((github.event_name == 'push' && github.ref == 'refs/heads/beta') ||
+             (github.event_name == 'release' && !github.event.release.prerelease) ||
              (github.event_name == 'workflow_dispatch' && inputs.publish_preview && !inputs.check_curseforge &&
               (inputs.preview == 'alpha' || inputs.preview == 'beta'))) }}
     steps:
@@ -42,7 +46,7 @@ jobs:
         id: build
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
-          PREVIEW: ${{ inputs.preview || 'none' }}
+          PREVIEW: ${{ github.event_name == 'push' && 'beta' || inputs.preview || 'none' }}
           SUBMIT_PREVIEW: ${{ inputs.publish_preview }}
         run: |
           set -euo pipefail
@@ -60,7 +64,8 @@ jobs:
               archive=$(python3 tools/package.py --output dist --tag "$RELEASE_TAG")
               ;;
             alpha|beta)
-              [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]
+              [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ||
+                 ( "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/beta && "$PREVIEW" == beta ) ]]
               channel=$PREVIEW
               archive=$(python3 tools/package.py --output dist --preview "$channel.$GITHUB_RUN_NUMBER")
               ;;
