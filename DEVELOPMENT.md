@@ -6,7 +6,7 @@ We test changes in WoW Forever through the CurseForge app. **A request to test a
 | --- | --- | --- |
 | Development | Implement the change, review it and run local checks. | No CurseForge update |
 | Alpha | Manually submit a build when the feature is ready to try. | Players who opt into Alpha |
-| Beta (optional) | Manually submit a release candidate for broader testing. | Players who accept Beta builds |
+| Beta (optional) | Push the release candidate to `beta` for automatic submission. | Players who accept Beta builds |
 | Release | Publish a stable GitHub release from the approved commit. GitHub Actions submits it to CurseForge. | Players on the default Release channel once CurseForge approves the file |
 
 **Previews are public.** Anyone can opt in. Installing a preview replaces the local copy of ShadowGrid and uses the same character settings.
@@ -32,7 +32,9 @@ The ZIP and changelog go into `dist/`. These commands check packaging locally an
 
 ## 3. Send a preview to CurseForge
 
-When the tester asks for a build, the developer commits and pushes the changes, then opens [Package ShadowGrid](https://github.com/nixrod/ShadowGrid/actions/workflows/curseforge.yml) and selects **Run workflow** on the branch containing the change.
+For a Beta, push the tested commit with `git push origin HEAD:beta`. Every push advancing `beta` automatically submits a public Beta when uploads are enabled. Pushing to `main` alone does not publish. Avoid a second manual submission for the same build.
+
+For Alpha or manual runs, open [Package ShadowGrid](https://github.com/nixrod/ShadowGrid/actions/workflows/curseforge.yml) and select **Run workflow** on the branch containing the change.
 
 | Goal | Test channel | Submit preview | Check token and patch |
 | --- | --- | --- | --- |

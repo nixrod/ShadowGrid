@@ -11,6 +11,10 @@ The [CurseForge project](https://www.curseforge.com/wow/addons/shadowgrid) is li
 
 ## Send a build to testers
 
+For automatic Beta submission, run `git push origin HEAD:beta` from the intended commit. Each push to `beta` builds a numbered Beta and submits it unless uploads are disabled. Keep development on `main`. Check the workflow's **Submit to CurseForge** step before retrying.
+
+### Manual preview
+
 1. Choose **Run workflow** in [Package ShadowGrid](https://github.com/nixrod/ShadowGrid/actions/workflows/curseforge.yml) and select the branch containing the changes. Set the test channel to **alpha** for work in progress or **beta** for a release candidate.
 2. Check **Submit the selected Alpha or Beta** and leave the read-only check off. Run the workflow. The default settings only build a ZIP. A manual run cannot submit a stable release.
 3. Save the commit SHA shown in the run summary. Each new run produces a version like `1.4.1-alpha.12`, where 12 is the GitHub workflow run number. The ZIP and manifest carry that version. The bundled README and `/shgrid debug` report the base version.
